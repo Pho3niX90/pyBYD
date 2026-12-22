@@ -86,9 +86,6 @@ def test_clean_app_version_strips_dev_suffixes(raw_version: str, expected: str) 
     assert _clean_app_version(raw_version) == expected
 
 
-def test_login_app_name_has_no_dev_suffix() -> None:
+def test_login_omits_app_name() -> None:
     config = BydConfig(username="user@example.com", password="pw")
-    app_name = build_login_request(config, 0)["appName"]
-    assert app_name == _APP_NAME
-    assert ".dev" not in app_name
-    assert app_name.count("+") == 1
+    assert "appName" not in build_login_request(config, 0)

@@ -96,7 +96,6 @@ def build_login_request(config: BydConfig, now_ms: int) -> dict[str, Any]:
     password_md5 = md5_hex(config.password)
     sign_fields: dict[str, str] = {
         **inner,
-        "appName": _APP_NAME,
         "countryCode": config.country_code,
         "functionType": "pwdLogin",
         "identifier": config.username,
@@ -107,7 +106,6 @@ def build_login_request(config: BydConfig, now_ms: int) -> dict[str, Any]:
     sign = sha1_mixed(build_sign_string(sign_fields, password_md5))
 
     outer: dict[str, Any] = {
-        "appName": _APP_NAME,
         "countryCode": config.country_code,
         "encryData": encry_data,
         "functionType": "pwdLogin",

@@ -38,3 +38,18 @@ def test_vehicle_fun_learn_info_defaults_to_empty_dict():
     """Missing field doesn't break model construction."""
     vehicle = Vehicle.model_validate({"vin": "TESTV1N0000000000"})
     assert vehicle.vehicle_fun_learn_info == {}
+
+
+def test_vehicle_fun_learn_info_ignores_non_int_entries():
+    """Non-integer entries such as BYD's 'musics': '[]' are ignored."""
+    vehicle = Vehicle.model_validate(
+        {
+            "vin": "TESTV1N0000000000",
+            "vehicleFunLearnInfo": {
+                "openWindowLearnInfo": 1,
+                "musics": "[]",
+                "other": None,
+            },
+        }
+    )
+    assert vehicle.vehicle_fun_learn_info == {"openWindowLearnInfo": 1}

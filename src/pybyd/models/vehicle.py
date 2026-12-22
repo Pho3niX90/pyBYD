@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
-from pydantic import Field, model_validator
+from pydantic import Field, TypeAdapter, ValidationError, field_validator, model_validator
 
 from pybyd.models._base import BydBaseModel, BydEnum, BydTimestamp
+
+_INT_ADAPTER: TypeAdapter[int] = TypeAdapter(int)
 
 
 class EnergyType(BydEnum):
@@ -102,6 +104,20 @@ class Vehicle(BydBaseModel):
     # Used by command_gating as a fine-grained second gate alongside
     # the coarser ``functionNo`` list — see Issue #47.
     vehicle_fun_learn_info: dict[str, int] = Field(default_factory=dict)
+
+    @field_validator("vehicle_fun_learn_info", mode="before")
+    @classmethod
+    def _filter_fun_learn_info(cls, value: Any) -> Any:
+        """Keep integer entries and ignore non-integer values BYD may send (e.g. ``"musics": "[]"``)."""
+        if not isinstance(value, dict):
+            return value
+        cleaned: dict[str, int] = {}
+        for key, item in value.items():
+            try:
+                cleaned[key] = _INT_ADAPTER.validate_python(item)
+            except ValidationError:
+                continue
+        return cleaned
 
     @property
     def is_shared(self) -> bool:
