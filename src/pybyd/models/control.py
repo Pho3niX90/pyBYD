@@ -394,6 +394,10 @@ class ClimateStartParams(ControlParams):
     wind_mode: int | None = Field(default=None, ge=0)
     """Airflow direction (see :class:`~pybyd.models.hvac.HvacWindMode`), omitted if ``None``."""
 
+    ac_switch: int | None = Field(default=None, ge=0)
+    """``1`` = fan only, ``2`` = A/C on.  Omitted if ``None``, a new start then
+    turns the A/C on while a running session keeps its setting."""
+
     air_set: str | None = Field(default=None, exclude=True)
     """OPENAIR operation: ``None`` = start, ``"14"`` = adjust the setpoint of a running session."""
 

@@ -4,11 +4,20 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from pydantic import Field, TypeAdapter, ValidationError, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from pybyd.models._base import BydBaseModel, BydEnum, BydTimestamp
 
-_INT_ADAPTER: TypeAdapter[int] = TypeAdapter(int)
+
+def _is_flag(value: Any) -> bool:
+    """Whether *value* is an integer or an integer string."""
+    if isinstance(value, int):
+        return True
+    try:
+        int(str(value))
+    except ValueError:
+        return False
+    return True
 
 
 class EnergyType(BydEnum):
@@ -107,17 +116,11 @@ class Vehicle(BydBaseModel):
 
     @field_validator("vehicle_fun_learn_info", mode="before")
     @classmethod
-    def _filter_fun_learn_info(cls, value: Any) -> Any:
-        """Keep integer entries and ignore non-integer values BYD may send (e.g. ``"musics": "[]"``)."""
+    def _keep_integer_flags(cls, value: Any) -> Any:
+        # BYD mixes in non-flags such as ``"musics": "[]"``, one of those must not fail the whole vehicle
         if not isinstance(value, dict):
             return value
-        cleaned: dict[str, int] = {}
-        for key, item in value.items():
-            try:
-                cleaned[key] = _INT_ADAPTER.validate_python(item)
-            except ValidationError:
-                continue
-        return cleaned
+        return {key: flag for key, flag in value.items() if _is_flag(flag)}
 
     @property
     def is_shared(self) -> bool:
